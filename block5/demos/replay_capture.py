@@ -20,6 +20,9 @@ p.add_argument('--start', type=float, default=0.0)
 p.add_argument('--time-factor', type=float, default=1.0)
 p.add_argument('--follow-id', type=int, help='chase camera on this recorded actor id (replayed actors keep their ids)')
 p.add_argument('--warmup', type=float, default=1.5, help='seconds rendered but not written (exposure, and tile streaming on Town12)')
+p.add_argument('--no-parked', action='store_true',
+               help="hide the map's parked cars (Car environment objects) while filming; Inverted AI never sees\n"
+                    "them, so its cars drive through them. unload_map_layer(ParkedVehicles) does NOT hide them on 1.0")
 p.add_argument('--follow-type', help='chase camera on the replayed actor of this type id (e.g. vehicle.lincoln.mkz)')
 a = p.parse_args()
 import os  # noqa: E402
@@ -32,6 +35,11 @@ w = c.get_world()
 ids = [x.id for x in w.get_actors() if x.type_id.startswith(('vehicle.', 'walker.', 'controller.', 'sensor.'))]
 c.apply_batch_sync([carla.command.DestroyActor(i) for i in ids], False)
 
+parked = []
+if a.no_parked:
+    parked = [o.id for o in w.get_environment_objects(carla.CityObjectLabel.Car)]
+    w.enable_environment_objects(parked, False)
+    print('[replay_capture] hid %d parked cars' % len(parked))
 s = Session(a)
 print(c.replay_file(a.log, a.start, a.seconds * a.time_factor, a.follow_id or 0))
 c.set_replayer_time_factor(a.time_factor)
@@ -61,3 +69,6 @@ finally:
     ids = [x.id for x in w.get_actors() if x.type_id.startswith(('vehicle.', 'walker.', 'controller.'))]
     c.apply_batch_sync([carla.command.DestroyActor(i) for i in ids], False)
     print('[replay_capture] swept %d replayed actors' % len(ids))
+    if parked:
+        w.enable_environment_objects(parked, True)
+        print('[replay_capture] parked cars shown again')

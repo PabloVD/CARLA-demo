@@ -3,6 +3,7 @@
 #   bash v53d_same_start.sh                  # N=30 SEED=7 STEPS=400 (40 s per run)
 #   TAKE_CLOCK=1 bash v53d_same_start.sh     # if a dead client left the world synchronous
 #   FILM_ONLY=1 START=23 FILM_SECS=30 bash v53d_same_start.sh   # re-film a window of the last run
+#   NO_PARKED=0 keeps the map's parked cars (default hides them: Inverted AI cannot see them)
 #   CAM=X,Y,Z,TX,TY,TZ [FOV=55] ...                            # a fixed camera pose instead of VIEW
 #   (pick START with: python3 iai_windows.py ../captures/v53d/iai.csv ../captures/v53d/tm.csv --view junction --length 30)
 # Both runs are recorded at the same 0.1 s step from one Inverted AI INITIALIZE, then filmed
@@ -18,6 +19,7 @@ cd "$HERE"
 [ -n "${FILM_ONLY:-}" ] || "$IAI_PY" -u v53d_same_start.py --out "$OUT" -n "${N:-30}" --seed "${SEED:-7}" --steps "${STEPS:-400}" \
     ${TAKE_CLOCK:+--take-clock} 2>&1 | grep -v "Commercial access denied" | tee "$OUT/run.txt"
 if [ -n "${CAM:-}" ]; then CAMARG=(--cam="$CAM" --fov "${FOV:-55}"); else CAMARG=(--view "$VIEW"); fi
+if [ "${NO_PARKED:-1}" = "1" ]; then CAMARG+=(--no-parked); fi   # Inverted AI drives through the map's parked cars
 for side in iai tm; do
   [ -s "$OUT/$side.log" ] || { echo "FAIL no $OUT/$side.log"; exit 1; }
   python3 replay_capture.py --log "$OUT/$side.log" "${CAMARG[@]}" --start "${START:-0}" --seconds "${FILM_SECS:-$SECS}" \

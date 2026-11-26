@@ -40,15 +40,15 @@ Skills/python-api/invertedai-traffic/scripts/check_env.sh --online
 | **V5.1** empty to full city | "Fill Town10 with traffic and pedestrians" · spawn-vehicles, spawn-walkers | `python3 v51_fill_city.py` | `V5.1_fill_city.mp4` (35 s, aerial dolly, 70 cars and 60 walkers) |
 | **V5.2a** one car +30%, runs reds | "Make that red car go 30% faster and run the red lights" · control-traffic | `python3 v52a_tm_tuning.py [--view chase]` | `V5.2a_tm_tuning_overview.mp4`, `..._chase.mp4` (25 s) |
 | **V5.2b** bus and truck turning | (direct) | `python3 v52b_bus_turn.py` | `V5.2b_bus_turn_top.mp4` (18 s; prints the lane-centre offset) |
-| **V5.3a** Inverted AI | (clips only; prompt shown as text) "Fill Town10 with realistic traffic using Inverted AI" · invertedai-traffic (`iai_client.py run -n 30 --hold`) | `"$IAI_PY" demos/v53_iai_behaviors.py flow --steps 900 --seed 5 --record $PWD/captures/v53_iai_flow/flow.log`, then `iai_windows.py` to pick the moments and `replay_capture.py --cam` to film them | `V5.3a_iai_flow.mp4` (20 s, 2026-11-25): three 7 s moments from three high cameras (the curved north road, the west avenue, a busy junction), chosen where about 70% of the cars on screen are moving; 39 cars, lights on. Old clip in `clips/old/v53a_2026-11-20/`. **No live run on the call**: live it runs about 4x slower than real time |
-| **V5.3d** TM vs Inverted AI, same start | | `STEPS=900 bash demos/v53d_same_start.sh`, then `python3 iai_windows.py ../captures/v53d/iai.csv ../captures/v53d/tm.csv --cam=... --length 20` and `FILM_ONLY=1 CAM=-115,-45,80,-90,-20,0 FOV=60 START=1 FILM_SECS=20 bash demos/v53d_same_start.sh` | `V5.3d_tm_vs_iai_same_start.mp4` (20 s, 2026-11-25): one INITIALIZE, the same 24 cars driven once by the TM and once by Inverted AI, filmed from above the plaza south-west of the central junction, the window where both sides are moving most (59%). On the TM side 7 of 24 cars stop for good after 30 s, so later windows show a stuck queue. Old 38 s version in `clips/old/v53d_2026-11-24/` |
+| **V5.3a** Inverted AI | (clips only; prompt shown as text) "Fill Town10 with realistic traffic using Inverted AI" · invertedai-traffic (`iai_client.py run -n 30 --hold`) | `"$IAI_PY" demos/v53_iai_behaviors.py flow --steps 900 --seed 5 --record $PWD/captures/v53_iai_flow/flow.log`, then `iai_windows.py` to pick the moments and `bash demos/v53a_film.sh` to film and join them | `V5.3a_iai_flow.mp4` (20 s, re-filmed 2026-11-26 with the map's parked cars hidden): three 7 s moments from three high cameras (the curved north road, the west avenue, a busy junction), chosen where about 70% of the cars on screen are moving; 39 cars, lights on. Old clips in `clips/old/v53a_2026-11-20/` and `clips/old/v53a_2026-11-26/` (with parked cars). **No live run on the call**: live it runs about 4x slower than real time |
+| **V5.3d** TM vs Inverted AI, same start | | `STEPS=900 bash demos/v53d_same_start.sh`, then `python3 iai_windows.py ../captures/v53d/iai.csv ../captures/v53d/tm.csv --cam=... --length 20` and `FILM_ONLY=1 CAM=-115,-45,80,-90,-20,0 FOV=60 START=1 FILM_SECS=20 bash demos/v53d_same_start.sh` | `V5.3d_tm_vs_iai_same_start.mp4` (20 s, 2026-11-25, re-filmed 2026-11-26 with the parked cars hidden): one INITIALIZE, the same 24 cars driven once by the TM and once by Inverted AI, filmed from above the plaza south-west of the central junction, the window where both sides are moving most (59%). On the TM side 7 of 24 cars stop for good after 30 s, so later windows show a stuck queue. Old 38 s version in `clips/old/v53d_2026-11-24/`, the version with parked cars in `clips/old/v53d_2026-11-26/` |
 | **V5.3e** Inverted AI, dense junction | | `bash demos/v53_iai_behaviors.sh` (`MODES=dense`), then `replay_capture.py --view junction` | `V5.3e_iai_dense_junction.mp4` (30 s, angled), `V5.3e_iai_dense_top.mp4` (30 s, from above): 60 cars around the central junction, queues on every approach, gap acceptance and turns. Recorded 2026-11-24 (seed 11). The `stall` mode was tried twice and dropped: the one car that reached the broken-down car waited behind it, like the TM would |
 | **V5.3c** co-simulation loop | | | `slides/deck2025_iai_cosim-16.png`, `-17.png` (slide 17 matches the current code) |
 | **V5.4** navigation agent: "take the ego to the port" | 1) "Put thirty cars driving around Town10" · spawn-vehicles (`--hold`); 2) "Spawn a new ego on the north side of town, put a chase camera on it and show me its view" · spawn-vehicles `ego`, create-sensor, read-sensor `show`; 3) "Take the ego to the port" · navigate-to (`go --to=-105,70,0.5 --agent behavior`) | `bash v54_live.sh` (the three steps live, with the same skill scripts; cleans up on Ctrl+C or arrival) · `python3 v54_navigate_port.py [--view high]` for the clip | `V5.4_navigate_port_chase.mp4`, `..._high.mp4` (44 s, sped up in editing) |
 | **V5.5** which tool | | | `slides/V5.5_which_tool.png` (reordered, with the navigation agents row; source `which_tool.html`) |
-| **V5.6** ScenarioRunner | "Load Town02 and run the DynamicObjectCrossing scenario", then "summarize the results" · run-scenario, analyze-scenario-results | see below | `V5.6_object_crossing.mp4` (11 s): a pedestrian steps out from behind a kiosk, the ego stops and lets them cross. Old FollowLeadingVehicle clip in `clips/old/v56_2026-11-18/` |
+| **V5.6** ScenarioRunner, six scenarios | (clips only; prompts shown as text) "Run the DynamicObjectCrossing scenario", "summarize the results" · run-scenario, analyze-scenario-results | `bash demos/v56_record.sh <name>...`, then `python3 demos/sr_chain.py` | `V5.6_scenario_runner_chain.mp4` (61 s, 2026-11-26): FollowLeadingVehicle, DynamicObjectCrossing, OppositeVehicleRunningRedLight, SignalizedJunctionLeftTurn, StaticCutIn (all SUCCESS) and VehicleOpensDoorTwoWays (FAILURE, clips the open door), each labelled with name and verdict. Sources in `clips/src/` and `V5.6_object_crossing.mp4`; old FollowLeadingVehicle clip (placeholder textures) in `clips/old/v56_2026-11-18/` |
 | **V5.7** Scenic, 20 runs | (pre-recorded; prompt shown as text) "Run the merge-from-right scenario twenty times" · run-scenic-scenario | see below | `V5.7_scenic_grid.mp4` (60 s, 2x2, 2026-11-25): tile k plays runs k, k+4, k+8, k+12, k+16 back to back, each labelled "run N"; run 3 (bottom left, first) is the one where the car merges behind the ego. Sources: `V5.7_scenic_seed1-4.mp4` and `captures/v57_scenic/seedN/seedN.mp4`. Old 4-run grid in `clips/old/v57_2026-11-18/` |
-| **V5.8** Leaderboard | "Explain this results.json to me" · read-leaderboard-results | see below (`v58_leaderboard_film.py` films the run, `lb_labels.py` names the scenarios) | `V5.8_leaderboard_route_8x.mp4` (61 s, 8x, 2026-11-25): route `routes_demo_clean.xml` (no Accident), each scenario named on screen as the car reaches it; `V5.8_leaderboard_full.mp4` (485 s, real speed, labelled). Results: DS 27.97, RC 100%, penalty 0.280, 3 vehicle collisions (`captures/v58_leaderboard_clean/`). Old run (with the Accident, DS 22.19) in `clips/old/v58_2026-11-19/` |
+| **V5.8** Leaderboard | "Explain this results.json to me" · read-leaderboard-results | see below (`v58_leaderboard_film.py` films the run, `v58_left_turn.sh` runs B, `lb_montage.py` cuts them) | `V5.8_leaderboard_montage.mp4` (38 s, 2026-11-26): run A (`routes_demo_clean.xml`) with the signalised left turn replaced after its collision by run B (that turn alone, TM seed 1, turn clean), every segment labelled; the 61 s single-run 8x clip is in `clips/old/v58_2026-11-26/`; `V5.8_leaderboard_full.mp4` (485 s, real speed, labelled). Results: DS 27.97, RC 100%, penalty 0.280, 3 vehicle collisions (`captures/v58_leaderboard_clean/`). Old run (with the Accident, DS 22.19) in `clips/old/v58_2026-11-19/` |
 | **V5.9** collision, query, replay | "What collisions are in the recording?" · query-recording; "Replay it following the car that crashes" · replay-recording | `python3 v59_collision.py record` / `query` / `replay` | `V5.9a_collision_live.mp4` (16 s), `V5.9b_collision_replay_follow.mp4` (19 s, half speed) |
 
 ### V5.6: ScenarioRunner
@@ -68,6 +68,21 @@ $B5_PY ../analyze-scenario-results/scripts/analyze_results.py summary $B5/captur
 
 Result recorded here (2026-11-25): **SUCCESS**, with 0 collisions and 11.9 s of the 60 s limit
 (`captures/v56_object_crossing/`). The Traffic Manager autopilot stops for the pedestrian.
+
+**The six-scenario chain (2026-11-26).** `demos/v56_record.sh` runs the recipe above for each name
+(criteria in `captures/v56_<name>/`, clip in `clips/src/V5.6_<name>.mp4`), and `demos/sr_chain.py`
+trims, labels and cross-fades them (edit its `SEGMENTS` table to change the cut):
+
+```bash
+bash demos/v56_record.sh FollowLeadingVehicle_1 OppositeVehicleRunningRedLight_1 SignalizedJunctionLeftTurn_1 \
+  StaticCutIn_1 VehicleOpensDoorTwoWays_1
+python3 demos/sr_chain.py          # -> clips/V5.6_scenario_runner_chain.mp4
+```
+
+`OppositeVehicleRunningRedLight_1` exists twice (Town03_Opt and Town10HD_Opt), and ScenarioRunner runs
+both; the ego driver only drives the first (Town03), so the second times out. Use the first result.
+The 2026-11-18 FollowLeadingVehicle clip had grey placeholder textures (Town01 not streamed yet);
+the re-recording is clean. Exit code 1 from the script just means one scenario FAILED.
 
 ### V5.7: Scenic
 
@@ -164,6 +179,14 @@ slides/            V5.5_which_tool.png (+ html), 2025-deck Inverted AI slides
 
 ## Known issues found while preparing
 
+- **Inverted AI drives through the map's parked cars.** Inverted AI knows only the OpenDRIVE roads
+  and its own agents, so on Town10HD_Opt its cars pass through the 47 parked cars (`Car`
+  environment objects); on screen they look like ghosts. `replay_capture.py --no-parked` hides them
+  while filming (`enable_environment_objects(ids, False)`, restored afterwards); `v53a_film.sh` and
+  `v53d_same_start.sh` pass it by default. `unload_map_layer(MapLayer.ParkedVehicles)` does not hide
+  them on 1.0. The recordings stay valid: nothing Inverted AI saw changes. Worth a note in the
+  invertedai-traffic skill.
+
 - **Scenic 3.1.1 has no blueprint table for CARLA client 1.0** (it has 0.9.14–0.10.0), so
   `install-scenic verify` fails and `model scenic.simulators.carla.model` scenarios cannot
   resolve their vehicle categories. ScenarioRunner's `srunner.scenic.models.model` works, and
@@ -192,5 +215,19 @@ CHECKPOINT_ENDPOINT=$B5/captures/v58_leaderboard_clean/results.json DEBUG_CHALLE
   bash scripts/run_leaderboard.sh --timeout 900
 cd $B5/demos && python3 lb_labels.py --route ../leaderboard/routes_demo_clean.xml \
   --clip ../captures/v58_leaderboard_clean/full.mp4 --out ../clips/V5.8_leaderboard_full.mp4 \
-  --fast 8 --fast-out ../clips/V5.8_leaderboard_route_8x.mp4
+  --fast 8 --fast-out ../clips/old/v58_2026-11-26/V5.8_leaderboard_route_8x.mp4
+```
+
+**Montage of two runs (2026-11-26).** In run A the agent turns into the crossing Charger at the
+signalised left turn (119 s); both cars then stand still for about 250 s until the scenario times
+out (`ScenarioTimeoutTest` FAILURE). Run B is that turn alone (`leaderboard/routes_left_turn.xml`,
+250 m before to 150 m after), filmed the same way. Seeds 1 and 2 both get brushed by a Mini in the
+next lane about 40 m before the junction (the TM seed barely matters: the Leaderboard's scenario RNG
+is fixed at 2000), and a shorter route (`routes_left_turn_short.xml`) collided twice; seed 1 takes
+the turn itself cleanly, so the montage uses it, labelled as such.
+
+```bash
+SEED=1 bash demos/v58_left_turn.sh          # -> captures/v58_routes_left_turn_seed1/ (about 4 min with Town12 loaded)
+python3 demos/lb_montage.py --run-b captures/v58_routes_left_turn_seed1/full.mp4 --b-start 40 --b-len 24 \
+  --b-verdict 'run B: takes the turn cleanly (a car in the next lane brushed it just before)'
 ```
