@@ -145,23 +145,24 @@ chase camera, both live. (One command for the whole take: `bash demos/v54_live.s
 > criteria), or you can use other standards in the autonomous driving community such as OpenSCENARIO 1, based on xml files, or OpenSCENARIO 2, which makes use of a declarative domain specific language DSL for defining the scenes.
 
 **On screen:** clips only, no live run. `[V5.6]` six ready-made scenarios back to back
-(`V5.6_scenario_runner_chain.mp4`, 61 s), each labelled with its name and verdict. The ego is
+(`V5.6_scenario_runner_chain.mp4`, 55 s), each labelled with its name and verdict. The ego is
 driven by the Traffic Manager autopilot. Optionally show the prompts as text: *"Run the
 DynamicObjectCrossing scenario"* · skill: `run-scenario`, and *"Summarize the results"* · skill:
 `analyze-scenario-results`.
 
 1. **FollowLeadingVehicle** (0:00, Town01): the car ahead brakes; the ego keeps its distance. SUCCESS.
 2. **DynamicObjectCrossing** (≈0:12, Town02): a pedestrian steps out from behind a phone box; the ego stops. SUCCESS.
-3. **OppositeVehicleRunningRedLight** (≈0:22, Town03): an ambulance runs the red light across the junction. SUCCESS.
-4. **SignalizedJunctionLeftTurn** (≈0:31, Town10): a left turn across oncoming traffic. SUCCESS.
-5. **StaticCutIn** (≈0:41, Town10): a car pulls out of the stopped lane next to the ego. SUCCESS.
-6. **VehicleOpensDoorTwoWays** (≈0:52, Town10): a parked car opens its door into the ego's lane; the ego swerves but clips the door. FAILURE: collision.
+3. **OppositeVehicleRunningRedLight** (≈0:22, Town04): the ego waits at the junction and an ambulance runs the red light right in front of it. SUCCESS.
+4. **SignalizedJunctionLeftTurn** (≈0:29, Town10): a left turn across oncoming traffic. SUCCESS.
+5. **VehicleTurningRight** (≈0:39, Town01): as the ego turns right, a cyclist rides out in front of it; the ego clips the bike. FAILURE: collision.
+6. **VehicleOpensDoorTwoWays** (≈0:46, Town10): a parked car opens its door into the ego's lane; the ego swerves but clips the door. FAILURE: collision.
 
 > **Scenarios dev:** Here are six of them, back to back: a car braking ahead, a pedestrian
 > stepping out from behind a phone box, an ambulance running a red light, a left turn across
-> traffic, a car cutting in, and a parked car opening its door. `[V5.6]` Each one ends in a verdict,
-> pass/fail criteria like collisions and time limits. The first five pass. The last one fails:
-> the ego swerves but still clips the open door, and the collision test catches it. Same configuration, same check,
+> traffic, a cyclist crossing as the ego turns, and a parked car opening its door. `[V5.6]` Each
+> one ends in a verdict, pass/fail criteria like collisions and time limits. The first four pass.
+> The last two fail: the ego clips the bike, and it swerves but still clips the open door. The
+> collision test catches both. Same configuration, same check,
 > as many times as you want, against whatever is driving the ego.
 >
 > **Content dev:** And if I want a hundred slightly different versions of that, not the same one?
@@ -183,32 +184,29 @@ DynamicObjectCrossing scenario"* · skill: `run-scenario`, and *"Summarize the r
 > skills cover the whole loop: writing the agent, evaluating it locally, packaging it for
 > submission and reading the results.
 
-**On screen:** `[V5.8]` a montage of two Leaderboard runs on Town12 (`V5.8_leaderboard_montage.mp4`,
-38 s, at 4x for the scenarios and 8x for the driving in between). Run A is the first 1.5 km of
-devtest route 0 with four scenarios; run B is the signalised left turn alone, with other traffic.
-Each scenario is named on screen as the car reaches it:
+**On screen:** `[V5.8]` one full Leaderboard run on Town12 at 8x (`V5.8_leaderboard_route_8x.mp4`,
+55 s): the first 1.5 km of devtest route 0 with four scenarios, each named on screen as the car
+reaches it, ending on a score card.
 
-1. **Parking exit**, run A (0:00): the ego pulls out from between two parked cars and touches one.
-2. **Left turn at a traffic light**, run A (≈0:07): it turns across oncoming traffic into a crossing
-   car. Card (≈0:15): both cars then sat there for 4 minutes until the scenario timed out.
-3. **The same left turn**, run B (≈0:18): this time it takes the turn cleanly (a car in the next
-   lane brushed it just before the junction).
-4. **Right turn, no traffic light**, run A (≈0:30): a right turn into crossing traffic; the car behind runs into it.
-5. **Left turn, no traffic light**, run A (≈0:36): a left turn across traffic at an unsignalised junction.
+1. **Parking exit** (0:00): it waits for a passing car, then pulls out from between two parked cars.
+2. **Left turn at a traffic light** (≈0:22): it waits for the oncoming cars, then turns.
+3. **Right turn, no traffic light** (≈0:37): it waits at the stop sign for a gap in a steady flow,
+   takes a tight one, and (≈0:41, red note) the car behind does not brake and side-swipes it.
+4. **Left turn, no traffic light** (≈0:46): a left turn across traffic at an unsignalised junction.
+5. **Score card** (0:50–0:55): route completion 100% × penalty 0.56 = driving score 56.
 
 > **Prompt:** *"Explain this results.json to me."*  ·  skill: `read-leaderboard-results`
 
-> **Scenarios dev:** Here's our agent, the reference one that ships with the Leaderboard: the same
-> BasicAgent from a few minutes ago, following the route. It finished the route: 100% route completion.
-> But its driving score is only 28. Why? Three collisions. It touched a parked car pulling out,
-> it turned left at the light straight into a crossing car instead of letting it go first (and
-> then both sat there until the scenario timed out; in a second run, with other traffic, it
-> takes that same turn cleanly), and
-> in the right turn without a light the car behind ran into it. It also timed out one scenario
-> and left its lanes for 21 m. The penalties add up (0.7 for each collision, 0.4 for the
-> timeout, a little for driving slightly below the traffic's speed), about 2.5 here, and the
-> multiplier is one over one plus that: 0.28. The driving score is completion times that:
-> 100 × 0.28 ≈ 28.
+> **Scenarios dev:** Here's our agent: the reference BasicAgent from a few minutes ago, following
+> the route, plus three simple defensive rules we added for this demo: look over your shoulder
+> before pulling out, at a junction wait for crossing cars that will reach your path, and brake
+> for a car drifting into your lane. Without them, the plain baseline scores 28 on this route.
+> With them it finished the route, 100% route completion, and scores 56. Why not 100? One
+> collision: at the junction without a light it waited for a gap, took a tight one, and the car
+> behind didn't brake. And it drove at 80% of the traffic's speed, because it waits a lot. The
+> penalties add up (0.7 for the collision, a little for the speed), about 0.8, and the
+> multiplier is one over one plus that: 0.56. The driving score is completion times that:
+> 100 × 0.56 ≈ 56.
 >
 > **AV stacks dev:** So getting to the end isn't the hard part.
 >
@@ -254,11 +252,11 @@ Each scenario is named on screen as the car reaches it:
 | Inverted AI loop: TL states → `large_drive` → transforms → tick | `invertedai-traffic/scripts/iai_client.py` (and `invertedai_traffic.py`); 2025 deck slide 17 matches |
 | The skill: `large_initialize` places the cars, `large_drive` drives them, lights synced on Town10HD; ≈0.4 s wall per 0.1 s step (≈4x slower than real time); cars only; key read from the git-ignored `.env`, cleans up on exit | `Skills/python-api/invertedai-traffic/SKILL.md`, `scripts/iai_client.py`, `scripts/env.sh` |
 | DynamicObjectCrossing_1 (Town02_Opt): 0 collisions, 11.9 s of 60 s, SUCCESS | `captures/v56_object_crossing/*.txt`, `summary.txt` |
-| V5.6 chain, ego on TM autopilot (2026-11-26): FollowLeadingVehicle_1 (Town01) SUCCESS; OppositeVehicleRunningRedLight_1 (Town03) SUCCESS; SignalizedJunctionLeftTurn_1 SUCCESS, 15.9 s of 80 s; StaticCutIn_1 SUCCESS, 36.7 s of 60 s; VehicleOpensDoorTwoWays_1 FAILURE, 1 collision (the open door), all on Town10HD_Opt except where noted | `captures/v56_<name>/summary.txt`; clip built by `demos/sr_chain.py` |
-| Leaderboard run B (signalised left turn alone, `routes_left_turn.xml`, TM seed 1): RC 100%, 1 collision (a Mini in the next lane, ≈40 m before the junction), no scenario timeout; the turn itself clean. Seeds 2 and a shorter route also collided; the TM seed barely changes the run (scenario RNG fixed at 2000 in `simulation_data.py`) | `captures/v58_routes_left_turn_seed{1,2}/`, `captures/v58_routes_left_turn_short_seed1/` |
+| V5.6 chain, ego on TM autopilot (2026-11-26): FollowLeadingVehicle_1 (Town01) SUCCESS; OppositeVehicleRunningRedLight_4 (Town04) SUCCESS, 10.1 s of 180 s; SignalizedJunctionLeftTurn_1 SUCCESS, 15.9 s of 80 s; VehicleTurningRight_1 (Town01) FAILURE, 1 collision (the cyclist), 31.5 s of 60 s; VehicleOpensDoorTwoWays_1 FAILURE, 1 collision (the open door), all on Town10HD_Opt except where noted. Recorded but not used (event not visible on camera): OppositeVehicleRunningRedLight_1, _2, _3 (Town03) and _5 (Town04), all SUCCESS; StaticCutIn_1 SUCCESS; VehicleTurningLeft_1 FAILURE (duration) | `captures/v56_<name>/summary.txt`; clip built by `demos/sr_chain.py` |
 | Inverted AI cars drive through the map's parked cars (Town10HD_Opt: 47 `Car` environment objects); hidden while filming with `enable_environment_objects(..., False)`; `unload_map_layer(ParkedVehicles)` does not hide them on 1.0 | checked 2026-11-26 with a camera; no IAI-IAI overlaps in `flow.csv`/`v53d/iai.csv` (900 steps) |
 | Collision at t = 5 s, 15 s, 300 frames | `captures/v59_collisions.txt`, `v59_file_info.txt` |
 | Recorder keeps weather and wheel steer/spin | CHANGELOG, "Extended the recorder and replayer"; `core_recorder.md` |
-| Leaderboard: 100% route completion, penalty 0.280, driving score 27.97; 3 vehicle collisions (parking exit, signalised left turn, unsignalised right turn), 1 min-speed infraction (93.6% of traffic speed), 1 scenario timeout, 21.2 m outside lanes (1.38%); 1.55 km, 484 s game time | `captures/v58_leaderboard_clean/results.json` (read-leaderboard-results), route `leaderboard/routes_demo_clean.xml` (routes_demo.xml without Accident_1), filmed 2026-11-25 |
+| Leaderboard (shown, 2026-11-26): demo agent `leaderboard/lb_demo_agent.py` (npc_agent BasicAgent + shoulder check, junction yield, side guard): 100% route completion, penalty 0.562, driving score 56.21; 1 vehicle collision (ford mustang, flow car behind after the tight merge at the unsignalised right turn, 326 s), 1 min-speed infraction (80.2% of traffic speed), no scenario timeout, no lane deviation; 1.55 km, 399 s game time | `captures/v58_routes_demo_clean_demo11_seed1/results.json`, route `leaderboard/routes_demo_clean.xml` |
+| Leaderboard, plain npc_agent baseline on the same route (2026-11-25): 100% RC, penalty 0.280, DS 27.97; 3 vehicle collisions, 1 scenario timeout, 21.2 m outside lanes, 93.6% of traffic speed | `captures/v58_leaderboard_clean/results.json` |
 | Penalty is additive in LB 2.1: 1/(1 + Σ), collision 0.7, timeout 0.4, min speed 0.4 × (1 − %), outside lanes multiplies by (1 − %): 1/(1 + 3 × 0.7 + 0.4 + 0.4 × 0.064) × (1 − 0.0138) = 1/3.526 × 0.986 ≈ 0.280 | `leaderboard/utils/statistics_manager.py` (`PENALTY_VALUE_DICT`, `compute_route_statistics`) |
 | Inverted AI trained on real driving filmed by drones around the world (no figure: the 2025 deck's "30+ countries, 1M+ miles" is not found in any current source, checked 2026-11-19) | W&B case study: "massive quantities of video data sourced from drone pilots flying all over the world" (wandb.ai/site/customers/making-simulations-more-human-with-inverted-ai); DRIVE/INITIALIZE/BLAME still in docs.inverted.ai SDK reference |

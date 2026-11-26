@@ -16,9 +16,13 @@ B5 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEGMENTS = [
     ('clips/src/V5.6_FollowLeadingVehicle_1.mp4', 'FollowLeadingVehicle', 'SUCCESS', 12, 12),
     ('clips/V5.6_object_crossing.mp4', 'DynamicObjectCrossing', 'SUCCESS', 0, 10.5),
-    ('clips/src/V5.6_OppositeVehicleRunningRedLight_1.mp4', 'OppositeVehicleRunningRedLight', 'SUCCESS', 1, 10),
+    # dropped 2026-11-26: event not visible (ambulance crosses mid-turn / cut-in beside, not ahead)
+    #('clips/src/V5.6_OppositeVehicleRunningRedLight_1.mp4', 'OppositeVehicleRunningRedLight', 'SUCCESS', 1, 10),
+    ('clips/src/V5.6_OppositeVehicleRunningRedLight_4.mp4', 'OppositeVehicleRunningRedLight', 'SUCCESS', 1.5, 8),
     ('clips/src/V5.6_SignalizedJunctionLeftTurn_1.mp4', 'SignalizedJunctionLeftTurn', 'SUCCESS', 3, 10),
-    ('clips/src/V5.6_StaticCutIn_1.mp4', 'StaticCutIn', 'SUCCESS', 2, 12),
+    # dropped 2026-11-26: event not visible (ambulance crosses mid-turn / cut-in beside, not ahead)
+    #('clips/src/V5.6_StaticCutIn_1.mp4', 'StaticCutIn', 'SUCCESS', 2, 12),
+    ('clips/src/V5.6_VehicleTurningRight_1.mp4', 'VehicleTurningRight', 'FAILURE: collision', 15, 8),
     ('clips/src/V5.6_VehicleOpensDoorTwoWays_1.mp4', 'VehicleOpensDoorTwoWays', 'FAILURE: collision', 1, 9),
 ]
 FADE = 0.5

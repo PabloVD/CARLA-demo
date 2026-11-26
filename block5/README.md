@@ -41,14 +41,14 @@ Skills/python-api/invertedai-traffic/scripts/check_env.sh --online
 | **V5.2a** one car +30%, runs reds | "Make that red car go 30% faster and run the red lights" · control-traffic | `python3 v52a_tm_tuning.py [--view chase]` | `V5.2a_tm_tuning_overview.mp4`, `..._chase.mp4` (25 s) |
 | **V5.2b** bus and truck turning | (direct) | `python3 v52b_bus_turn.py` | `V5.2b_bus_turn_top.mp4` (18 s; prints the lane-centre offset) |
 | **V5.3a** Inverted AI | (clips only; prompt shown as text) "Fill Town10 with realistic traffic using Inverted AI" · invertedai-traffic (`iai_client.py run -n 30 --hold`) | `"$IAI_PY" demos/v53_iai_behaviors.py flow --steps 900 --seed 5 --record $PWD/captures/v53_iai_flow/flow.log`, then `iai_windows.py` to pick the moments and `bash demos/v53a_film.sh` to film and join them | `V5.3a_iai_flow.mp4` (20 s, re-filmed 2026-11-26 with the map's parked cars hidden): three 7 s moments from three high cameras (the curved north road, the west avenue, a busy junction), chosen where about 70% of the cars on screen are moving; 39 cars, lights on. Old clips in `clips/old/v53a_2026-11-20/` and `clips/old/v53a_2026-11-26/` (with parked cars). **No live run on the call**: live it runs about 4x slower than real time |
-| **V5.3d** TM vs Inverted AI, same start | | `STEPS=900 bash demos/v53d_same_start.sh`, then `python3 iai_windows.py ../captures/v53d/iai.csv ../captures/v53d/tm.csv --cam=... --length 20` and `FILM_ONLY=1 CAM=-115,-45,80,-90,-20,0 FOV=60 START=1 FILM_SECS=20 bash demos/v53d_same_start.sh` | `V5.3d_tm_vs_iai_same_start.mp4` (20 s, 2026-11-25, re-filmed 2026-11-26 with the parked cars hidden): one INITIALIZE, the same 24 cars driven once by the TM and once by Inverted AI, filmed from above the plaza south-west of the central junction, the window where both sides are moving most (59%). On the TM side 7 of 24 cars stop for good after 30 s, so later windows show a stuck queue. Old 38 s version in `clips/old/v53d_2026-11-24/`, the version with parked cars in `clips/old/v53d_2026-11-26/` |
+| **V5.3d** TM vs Inverted AI, same start | | `STEPS=900 bash demos/v53d_same_start.sh`, then `python3 iai_windows.py ../captures/v53d/iai.csv ../captures/v53d/tm.csv --cam=... --length 20` and `FILM_ONLY=1 CAM=-107,-53,80,-82,-28,0 FOV=60 START=1 FILM_SECS=20 bash demos/v53d_same_start.sh` (camera panned 8 m left on 2026-11-26 so the cars stopped at the bottom-left crossing are in frame; previous framing `CAM=-115,-45,80,-90,-20,0` in `clips/old/v53d_2026-11-26b/`) | `V5.3d_tm_vs_iai_same_start.mp4` (20 s, 2026-11-25, re-filmed 2026-11-26 with the parked cars hidden): one INITIALIZE, the same 24 cars driven once by the TM and once by Inverted AI, filmed from above the plaza south-west of the central junction, the window where both sides are moving most (59%). On the TM side 7 of 24 cars stop for good after 30 s, so later windows show a stuck queue. Old 38 s version in `clips/old/v53d_2026-11-24/`, the version with parked cars in `clips/old/v53d_2026-11-26/` |
 | **V5.3e** Inverted AI, dense junction | | `bash demos/v53_iai_behaviors.sh` (`MODES=dense`), then `replay_capture.py --view junction` | `V5.3e_iai_dense_junction.mp4` (30 s, angled), `V5.3e_iai_dense_top.mp4` (30 s, from above): 60 cars around the central junction, queues on every approach, gap acceptance and turns. Recorded 2026-11-24 (seed 11). The `stall` mode was tried twice and dropped: the one car that reached the broken-down car waited behind it, like the TM would |
 | **V5.3c** co-simulation loop | | | `slides/deck2025_iai_cosim-16.png`, `-17.png` (slide 17 matches the current code) |
 | **V5.4** navigation agent: "take the ego to the port" | 1) "Put thirty cars driving around Town10" · spawn-vehicles (`--hold`); 2) "Spawn a new ego on the north side of town, put a chase camera on it and show me its view" · spawn-vehicles `ego`, create-sensor, read-sensor `show`; 3) "Take the ego to the port" · navigate-to (`go --to=-105,70,0.5 --agent behavior`) | `bash v54_live.sh` (the three steps live, with the same skill scripts; cleans up on Ctrl+C or arrival) · `python3 v54_navigate_port.py [--view high]` for the clip | `V5.4_navigate_port_chase.mp4`, `..._high.mp4` (44 s, sped up in editing) |
 | **V5.5** which tool | | | `slides/V5.5_which_tool.png` (reordered, with the navigation agents row; source `which_tool.html`) |
-| **V5.6** ScenarioRunner, six scenarios | (clips only; prompts shown as text) "Run the DynamicObjectCrossing scenario", "summarize the results" · run-scenario, analyze-scenario-results | `bash demos/v56_record.sh <name>...`, then `python3 demos/sr_chain.py` | `V5.6_scenario_runner_chain.mp4` (61 s, 2026-11-26): FollowLeadingVehicle, DynamicObjectCrossing, OppositeVehicleRunningRedLight, SignalizedJunctionLeftTurn, StaticCutIn (all SUCCESS) and VehicleOpensDoorTwoWays (FAILURE, clips the open door), each labelled with name and verdict. Sources in `clips/src/` and `V5.6_object_crossing.mp4`; old FollowLeadingVehicle clip (placeholder textures) in `clips/old/v56_2026-11-18/` |
+| **V5.6** ScenarioRunner, six scenarios | (clips only; prompts shown as text) "Run the DynamicObjectCrossing scenario", "summarize the results" · run-scenario, analyze-scenario-results | `bash demos/v56_record.sh <name>...`, then `python3 demos/sr_chain.py` | `V5.6_scenario_runner_chain.mp4` (55 s, 2026-11-26): FollowLeadingVehicle, DynamicObjectCrossing, OppositeVehicleRunningRedLight_4 (Town04), SignalizedJunctionLeftTurn (all SUCCESS), VehicleTurningRight_1 (Town01, FAILURE, clips the cyclist) and VehicleOpensDoorTwoWays (FAILURE, clips the open door), each labelled with name and verdict. Sources in `clips/src/` and `V5.6_object_crossing.mp4`; old FollowLeadingVehicle clip (placeholder textures) in `clips/old/v56_2026-11-18/`; the first 61 s six-scenario cut in `clips/old/v56_2026-11-26/` (OppositeVehicleRunningRedLight_1 and StaticCutIn replaced after the rehearsal: the ambulance crosses while the ego is already turning, and the cut-in happens beside the ego, not in front. Of the red-light variants only _4 shows the ambulance crossing right in front of the waiting ego; _2 never shows it, _3 and _5 cross to the side) |
 | **V5.7** Scenic, 20 runs | (pre-recorded; prompt shown as text) "Run the merge-from-right scenario twenty times" · run-scenic-scenario | see below | `V5.7_scenic_grid.mp4` (60 s, 2x2, 2026-11-25): tile k plays runs k, k+4, k+8, k+12, k+16 back to back, each labelled "run N"; run 3 (bottom left, first) is the one where the car merges behind the ego. Sources: `V5.7_scenic_seed1-4.mp4` and `captures/v57_scenic/seedN/seedN.mp4`. Old 4-run grid in `clips/old/v57_2026-11-18/` |
-| **V5.8** Leaderboard | "Explain this results.json to me" · read-leaderboard-results | see below (`v58_leaderboard_film.py` films the run, `v58_left_turn.sh` runs B, `lb_montage.py` cuts them) | `V5.8_leaderboard_montage.mp4` (38 s, 2026-11-26): run A (`routes_demo_clean.xml`) with the signalised left turn replaced after its collision by run B (that turn alone, TM seed 1, turn clean), every segment labelled; the 61 s single-run 8x clip is in `clips/old/v58_2026-11-26/`; `V5.8_leaderboard_full.mp4` (485 s, real speed, labelled). Results: DS 27.97, RC 100%, penalty 0.280, 3 vehicle collisions (`captures/v58_leaderboard_clean/`). Old run (with the Accident, DS 22.19) in `clips/old/v58_2026-11-19/` |
+| **V5.8** Leaderboard | "Explain this results.json to me" · read-leaderboard-results | see below (`v58_left_turn.sh` with `AGENT=` runs and films a route, `lb_labels.py` labels it) | `V5.8_leaderboard_route_8x.mp4` (55 s, 2026-11-26): one full run of `routes_demo_clean.xml` by the demo agent `leaderboard/lb_demo_agent.py`, 8x, scenarios labelled, collision marked, score card at the end; `V5.8_leaderboard_full.mp4` (399 s, real speed, labelled). Results: DS 56.21, RC 100%, penalty 0.562, 1 vehicle collision, 80% of traffic speed, no timeout (`captures/v58_routes_demo_clean_demo11_seed1/`). The plain npc_agent run (DS 27.97) and the two-run montage are in `clips/old/v58_2026-11-26b/`; older takes in `clips/old/v58_2026-11-19/`, `clips/old/v58_2026-11-26/` |
 | **V5.9** collision, query, replay | "What collisions are in the recording?" · query-recording; "Replay it following the car that crashes" · replay-recording | `python3 v59_collision.py record` / `query` / `replay` | `V5.9a_collision_live.mp4` (16 s), `V5.9b_collision_replay_follow.mp4` (19 s, half speed) |
 
 ### V5.6: ScenarioRunner
@@ -69,13 +69,13 @@ $B5_PY ../analyze-scenario-results/scripts/analyze_results.py summary $B5/captur
 Result recorded here (2026-11-25): **SUCCESS**, with 0 collisions and 11.9 s of the 60 s limit
 (`captures/v56_object_crossing/`). The Traffic Manager autopilot stops for the pedestrian.
 
-**The six-scenario chain (2026-11-26).** `demos/v56_record.sh` runs the recipe above for each name
+**The scenario chain (2026-11-26).** `demos/v56_record.sh` runs the recipe above for each name
 (criteria in `captures/v56_<name>/`, clip in `clips/src/V5.6_<name>.mp4`), and `demos/sr_chain.py`
-trims, labels and cross-fades them (edit its `SEGMENTS` table to change the cut):
+trims, labels and cross-fades them (edit its `SEGMENTS` table to change the cut; OppositeVehicleRunningRedLight_1 and StaticCutIn are recorded but commented out there):
 
 ```bash
-bash demos/v56_record.sh FollowLeadingVehicle_1 OppositeVehicleRunningRedLight_1 SignalizedJunctionLeftTurn_1 \
-  StaticCutIn_1 VehicleOpensDoorTwoWays_1
+bash demos/v56_record.sh FollowLeadingVehicle_1 OppositeVehicleRunningRedLight_4 SignalizedJunctionLeftTurn_1 \
+  VehicleTurningRight_1 VehicleOpensDoorTwoWays_1   # the script stops at the first FAILURE: pass the rest again
 python3 demos/sr_chain.py          # -> clips/V5.6_scenario_runner_chain.mp4
 ```
 
@@ -218,7 +218,48 @@ cd $B5/demos && python3 lb_labels.py --route ../leaderboard/routes_demo_clean.xm
   --fast 8 --fast-out ../clips/old/v58_2026-11-26/V5.8_leaderboard_route_8x.mp4
 ```
 
-**Montage of two runs (2026-11-26).** In run A the agent turns into the crossing Charger at the
+**One clean-ish full run with a demo agent (2026-11-26, the clip in use).** After the rehearsal the
+montage was judged unclear, so the goal became one complete run. The plain `npc_agent.py`
+(BasicAgent) only brakes for cars already on its path, so it drives into crossing traffic.
+`leaderboard/lb_demo_agent.py` is that agent plus three rules:
+
+- **Shoulder check:** in its first 15 m it waits while a moving car is beside it or up to 15 m
+  behind it. The parking exit hit was a background car passing alongside as the ego pulled out.
+- **Side guard:** it brakes when a car alongside, or up to 20 m behind, drifts into its lane.
+  About 40 m before the signalised left turn a background car cuts in at the same spot in every
+  run.
+- **Junction yield:** near junctions it extrapolates moving cars 3 s ahead and brakes if one
+  reaches its next 15 m of route before it clears it. Cars travelling along the route at that
+  point count as lead cars and are ignored. After 20 s standing still it accepts gaps of 0.8 s and
+  overrides BasicAgent's own junction check until it is through, but never with a car within 12 m
+  ahead in its lane. The flow at the unsignalised right turn leaves 1.8–3.6 s gaps, so a strictly
+  safe gap never comes.
+
+It is a demo baseline. Like npc_agent it reads the dense route and the world, so it is not a
+valid submission. `LB_DEMO_LOG=<file>` logs why it brakes, once a second.
+
+```bash
+AGENT=$B5/leaderboard/lb_demo_agent.py TAG=demo11_ ROUTE=routes_demo_clean SEED=1 bash demos/v58_left_turn.sh
+cd demos && python3 lb_labels.py --route ../leaderboard/routes_demo_clean.xml \
+  --clip ../captures/v58_routes_demo_clean_demo11_seed1/full.mp4 --out ../clips/V5.8_leaderboard_full.mp4 \
+  --fast 8 --fast-out ../captures/v58_routes_demo_clean_demo11_seed1/route_8x_labels.mp4
+# then the 8x tag, the red collision note (40.3-44.5 s) and the 5 s score card are drawn with ffmpeg
+# drawtext (use expansion=none for text with %).
+```
+
+Attempts (all `captures/v58_routes_*_demo*_seed1/`, about 18 min each with Town12 loaded):
+
+| Attempt | DS | What went wrong |
+|---|---|---|
+| plain npc_agent | 28 | 3 collisions and a scenario timeout |
+| demo1 | 47 | parking-exit hit; 236 s stuck at the right turn |
+| demo2 | 66 | 0 collisions, but still stuck at the right turn (lead-car filter missing) |
+| demo3–8 | (right turn alone) | fixing the gap acceptance; demo8 DS 100 |
+| demo9 | 55 | cut in by a background car before the left turn |
+| demo10 | (left turn alone) | side guard too late at 10 m |
+| **demo11** | **56** | **1 collision: the flow car behind after the tight merge** |
+
+**Montage of two runs (2026-11-26, superseded).** In run A the agent turns into the crossing Charger at the
 signalised left turn (119 s); both cars then stand still for about 250 s until the scenario times
 out (`ScenarioTimeoutTest` FAILURE). Run B is that turn alone (`leaderboard/routes_left_turn.xml`,
 250 m before to 150 m after), filmed the same way. Seeds 1 and 2 both get brushed by a Mini in the
