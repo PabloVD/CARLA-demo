@@ -214,14 +214,6 @@ Each scenario is named on screen as the car reaches it:
 >
 > **Scenarios dev:** No. Getting there *cleanly* is. And that's the bar your stack is measured against.
 
-## 5.9 Recorder and replayer (≈1:30) · `[V5.9]`
-
-> **Scenarios dev:** Last piece, and it connects everything. Whatever you run (Traffic Manager,
-> Inverted AI, a scenario), you can record it. Let's consider a scene where something went wrong: a taxi that ignored other cars, heading for a queue at a red light, leading to a collision, with the Lincoln at the back of the queue.
-
-> **Scenarios dev:** `[V5.9b]` With the replayer, we can review the exact same situation, but placing new sensors. Here it is again, exactly as it happened, from behind the taxi,
-> at half speed, with the same transforms. It also keeps the weather and the wheels' steering and spin. We can also query the recorder to see the collisions without even replaying it.
-
 ## Handoff out to block 6 (≈0:15)
 
 > **Scenarios dev:** Just to recap, these are the different options that we support in CARLA to simulate scenarios: ScenarioRunner for building specific handcrafted scenarios, Scenic to allow randomized variations of a scene, and the Leaderboard, to test an agent in a full list of concatenated interesting driving situations.
