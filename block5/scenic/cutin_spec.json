@@ -1,0 +1,14 @@
+{
+  "name": "CutInFromRight",
+  "description": "A car in the right lane, slightly ahead of the ego, cuts in front of it on a straight road (Scenic port of ScenarioRunner's old CutInFrom_right_Lane).",
+  "map": "Town10HD_Opt",
+  "model": "srunner",
+  "placement": "lane",
+  "ego": {"blueprint": "vehicle.lincoln.mkz", "speed": 10},
+  "actors": [
+    {"name": "cutin_car", "type": "Car", "blueprint": "vehicle.dodge.charger",
+     "relation": "right_lane", "distance": [8, 20], "speed": 9}
+  ],
+  "requires": ["(distance to intersection) > 30"],
+  "terminate": "(distance to ego_spawn) > 80"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "MergeFromRight",
+  "description": "A car in the right lane merges in front of the ego (block 5.6; same scenario as the agentic V2.5 'Scenarios' case).",
+  "map": "Town10HD_Opt",
+  "model": "srunner",
+  "placement": "lane",
+  "ego": {"blueprint": "vehicle.lincoln.mkz", "speed": 10},
+  "actors": [
+    {"name": "merging_car", "type": "Car", "blueprint": "vehicle.tesla.model3",
+     "relation": "right_lane", "distance": [6, 18], "speed": 9}
+  ],
+  "requires": ["(distance to intersection) > 30"],
+  "terminate": "(distance to ego_spawn) > 70"
+}

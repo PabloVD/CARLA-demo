@@ -1,0 +1,6 @@
+block5/clips/
+block5/captures/
+__pycache__/
+*.pyc
+.env
+*.log

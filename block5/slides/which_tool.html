@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Which tool to use</title>
+<style>
+  html,body{margin:0;width:1920px;height:1080px;background:#0f1216;color:#e8ecf1;font-family:"DejaVu Sans",Arial,sans-serif}
+  .wrap{padding:56px 100px}
+  .kicker{color:#f5a524;letter-spacing:.12em;font-size:26px;text-transform:uppercase;margin:0 0 14px}
+  h1{font-size:60px;margin:0 0 30px;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:27px}
+  th{text-align:left;color:#9aa6b2;font-weight:600;font-size:23px;text-transform:uppercase;letter-spacing:.06em;padding:0 22px 16px;border-bottom:2px solid #2a313a}
+  td{padding:17px 22px;border-bottom:1px solid #222831;vertical-align:top;line-height:1.3}
+  td.name{font-weight:700;white-space:nowrap}
+  tr.group td{padding:20px 22px 6px;border-bottom:none;color:#f5a524;font-size:22px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+  tr.hl td{background:#16202b}
+  .tag{display:inline-block;font-size:19px;padding:3px 10px;border-radius:6px;background:#233142;color:#9cc6ff;margin-left:12px;vertical-align:middle;font-weight:600}
+  .muted{color:#9aa6b2}
+</style></head>
+<body><div class="wrap">
+  <p class="kicker">05 · Scenarios and traffic</p>
+  <h1>Which tool to use</h1>
+  <table>
+    <thead><tr><th>Tool</th><th>Install</th><th>How you write it</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="4">Fill the world with background traffic</td></tr>
+      <tr><td class="name">Traffic Manager</td><td>part of CARLA</td><td>Python API calls per vehicle</td><td>Rule-based traffic, tunable and deterministic</td></tr>
+      <tr class="hl"><td class="name">Inverted AI<span class="tag">learned</span></td><td>API key + <code>invertedai</code></td><td>one shipped script</td><td>Human-like traffic learned from real driving</td></tr>
+      <tr class="group"><td colspan="4">Drive one vehicle: the ego</td></tr>
+      <tr><td class="name">Navigation agents</td><td>part of CARLA</td><td>Basic, Behavior or ConstantVelocity agent</td><td>Ego or baseline driver along a planned route</td></tr>
+      <tr class="group"><td colspan="4">Build specific, repeatable situations</td></tr>
+      <tr><td class="name">ScenarioRunner</td><td>separate repo</td><td>Python or OpenSCENARIO 1.x / 2.0</td><td>Scripted maneuvers with pass/fail criteria</td></tr>
+      <tr><td class="name">Scenic</td><td><code>pip install scenic</code></td><td>probabilistic language</td><td>Many variants sampled from one definition</td></tr>
+      <tr><td class="name">Leaderboard</td><td>separate repo</td><td>routes with scenario triggers</td><td>Scoring a complete driving agent</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:22px;margin-top:34px">Sources: Docs/core_traffic.md (reordered: Inverted AI right after the Traffic Manager) and Docs/core_agents.md.</p>
+</div></body></html>
