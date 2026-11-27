@@ -4,7 +4,8 @@ closes in; the ego brakes for it. Scenic version of ScenarioRunner's removed
 CutInFrom_right_Lane config.
 """
 
-param map = localPath('/home/adas/CARLA/scenario_runner/srunner/scenic/assets/Town10HD_Opt.xodr')
+import os
+param map = os.path.join(os.environ['SCENARIO_RUNNER_ROOT'], 'srunner/scenic/assets/Town10HD_Opt.xodr')  # source env.sh first
 param carla_map = 'Town10HD_Opt'
 param timestep = 0.1
 model srunner.scenic.models.model

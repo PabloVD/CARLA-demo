@@ -6,18 +6,18 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 source "$HERE/../env.sh"
 SR="$CARLA_ROOT/Skills/scenario-runner/run-scenario"
-export PYTHON=$B5_PY
+export PYTHON=$DEMO_PY
 source "$SR/scripts/env.sh" >/dev/null
-mkdir -p "$B5/clips/src"
+mkdir -p "$DEMO_ROOT/clips/src"
 for name in "$@"; do
-  out="$B5/captures/v56_$name"; mkdir -p "$out"
+  out="$DEMO_ROOT/captures/v56_$name"; mkdir -p "$out"
   echo "=== $name"
   ( cd "$SR" && OUTPUT=1 FILE=1 JSON=1 OUTPUT_DIR="$out" TIMEOUT=300 bash scripts/run_scenario.sh "$name" > "$out/run.txt" 2>&1 ) &
   sr=$!
-  python3 "$HERE/v56_ego_driver.py" --wait 400 --clip "$B5/clips/src/V5.6_$name.mp4" > "$out/ego.txt" 2>&1
+  python3 "$HERE/v56_ego_driver.py" --wait 400 --clip "$DEMO_ROOT/clips/src/V5.6_$name.mp4" > "$out/ego.txt" 2>&1
   wait $sr
   grep -E "GLOBAL RESULT|SUCCESS|FAILURE" "$out/run.txt" | tail -12
-  "$B5_PY" "$SR/../analyze-scenario-results/scripts/analyze_results.py" summary "$out"/*.json > "$out/summary.txt" 2>&1
+  "$DEMO_PY" "$SR/../analyze-scenario-results/scripts/analyze_results.py" summary "$out"/*.json > "$out/summary.txt" 2>&1
   head -20 "$out/summary.txt"
   sleep 5
 done

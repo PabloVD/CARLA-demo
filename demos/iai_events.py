@@ -24,7 +24,7 @@ import carla
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument('csv')
-p.add_argument('--xodr', default=os.path.join(os.environ.get('CARLA_ROOT', '/home/adas/CARLA/carla'),
+p.add_argument('--xodr', default=os.path.join(os.environ['CARLA_ROOT'],
                'Unreal/CarlaUnreal/Content/Carla/Maps/OpenDrive/Town10HD_Opt.xodr'))
 p.add_argument('--close', type=float, default=3.5, help='centre distance for CLOSE, m')
 p.add_argument('--min-speed', type=float, default=1.0, help='both cars faster than this for CLOSE, m/s')

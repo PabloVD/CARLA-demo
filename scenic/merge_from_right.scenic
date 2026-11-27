@@ -9,7 +9,8 @@ sample is a different merge: where the merge happens on the map, how far ahead
 the merging car starts, both speeds, and how long it waits before merging.
 """
 
-param map = localPath('/home/adas/CARLA/scenario_runner/srunner/scenic/assets/Town10HD_Opt.xodr')
+import os
+param map = os.path.join(os.environ['SCENARIO_RUNNER_ROOT'], 'srunner/scenic/assets/Town10HD_Opt.xodr')  # source env.sh first
 param carla_map = 'Town10HD_Opt'
 param timestep = 0.05
 model srunner.scenic.models.model

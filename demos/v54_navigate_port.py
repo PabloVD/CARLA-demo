@@ -13,7 +13,7 @@ import sys
 import carla
 from common import parser, Session
 
-sys.path.append(os.path.join(os.environ.get('CARLA_ROOT', '/home/adas/CARLA/carla'), 'PythonAPI', 'carla'))
+sys.path.append(os.path.join(os.environ['CARLA_ROOT'], 'PythonAPI', 'carla'))
 from agents.navigation.behavior_agent import BehaviorAgent  # noqa: E402
 
 p = parser(__doc__, seconds=150)

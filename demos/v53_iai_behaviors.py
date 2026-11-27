@@ -35,7 +35,7 @@ import time
 
 import carla
 
-SKILL = os.path.join(os.environ.get('CARLA_ROOT', '/home/adas/CARLA/carla'),
+SKILL = os.path.join(os.environ['CARLA_ROOT'],
                      'Skills', 'python-api', 'invertedai-traffic', 'scripts')
 sys.path.insert(0, SKILL)
 import iai_client as ic  # noqa: E402

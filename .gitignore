@@ -1,5 +1,6 @@
-block5/clips/
-block5/captures/
+clips/
+captures/
+env.local.sh
 __pycache__/
 *.pyc
 .env

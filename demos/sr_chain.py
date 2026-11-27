@@ -5,13 +5,13 @@ summary), normalised to 1920x1080 @ 20 fps, and joined to the next with a short 
 
   python3 sr_chain.py --out ../clips/V5.6_scenario_runner_chain.mp4
 
-Edit SEGMENTS below to change the cut (clip path relative to block5/, start s, length s).
+Edit SEGMENTS below to change the cut (clip path relative to the repo root, start s, length s).
 """
 import argparse
 import os
 import subprocess
 
-B5 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEMO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (clip, scenario label, verdict, start, length)
 SEGMENTS = [
     ('clips/src/V5.6_FollowLeadingVehicle_1.mp4', 'FollowLeadingVehicle', 'SUCCESS', 12, 12),
@@ -35,11 +35,11 @@ def esc(s):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--out', default=os.path.join(B5, 'clips/V5.6_scenario_runner_chain.mp4'))
+    p.add_argument('--out', default=os.path.join(DEMO_ROOT, 'clips/V5.6_scenario_runner_chain.mp4'))
     a = p.parse_args()
     inputs, chains = [], []
     for i, (clip, name, verdict, start, length) in enumerate(SEGMENTS):
-        inputs += ['-ss', str(start), '-t', str(length), '-i', os.path.join(B5, clip)]
+        inputs += ['-ss', str(start), '-t', str(length), '-i', os.path.join(DEMO_ROOT, clip)]
         colour = '0x3ddc84' if verdict.startswith('SUCCESS') else '0xff5a5a'
         chains.append(
             '[%d:v]scale=1920:1080,fps=20,settb=1/20,setpts=PTS-STARTPTS,'

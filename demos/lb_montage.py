@@ -12,8 +12,8 @@ import argparse
 import os
 import subprocess
 
-B5 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RUN_A = os.path.join(B5, 'captures/v58_leaderboard_clean/full.mp4')
+DEMO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RUN_A = os.path.join(DEMO_ROOT, 'captures/v58_leaderboard_clean/full.mp4')
 FONT = subprocess.run(['fc-match', '-f', '%{file}', 'DejaVu Sans:bold'], capture_output=True, text=True).stdout
 
 
@@ -32,7 +32,7 @@ def main():
     p.add_argument('--b-start', type=float, required=True)
     p.add_argument('--b-len', type=float, required=True)
     p.add_argument('--b-verdict', default='run B: passes the turn, no collision')
-    p.add_argument('--out', default=os.path.join(B5, 'clips/V5.8_leaderboard_montage.mp4'))
+    p.add_argument('--out', default=os.path.join(DEMO_ROOT, 'clips/V5.8_leaderboard_montage.mp4'))
     a = p.parse_args()
 
     # (source, start, length, speed, [(t_from_segment_start, text)], sub-label, sub colour)

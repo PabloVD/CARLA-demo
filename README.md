@@ -1,24 +1,28 @@
-# Block 5 materials: Scenarios and traffic
+# CARLA scenarios and traffic: demos, clips and talk script
 
-Everything needed to record block 5 of the CARLA 1.0 team talk:
+Self-contained demo kit for CARLA 1.0 (UE 5.8, `ue58-dev`) on scenarios and traffic: Traffic
+Manager vs Inverted AI, navigation agents, ScenarioRunner, Scenic and the Leaderboard. It was
+made for the "Scenarios and traffic" block of the CARLA 1.0 team talk (2026-11), and is kept
+so the takes can be re-run, re-filmed or reused in another talk. It contains:
 - the speaker script ([script.md](script.md));
 - one-command demos for each live take;
 - backup clips at 1920x1080 and 20 fps, ready to use as inserts or if a live take fails;
 - the outputs the script quotes (`captures/`);
 - the two slides (`slides/`).
 
-Everything here was produced on this machine against the ue58-dev source build
+The clips and captures were produced against the ue58-dev source build
 (server `1.0-1ad2c15c9`, Town10HD_Opt), on 2026-11-18.
 
 ## Before you record
 
 ```bash
-# 1. a server (headless for the clips; add WINDOW=1 RES=1920x1080 for the live screen share)
-export CARLA_UE58_ROOT=/home/adas/CARLA/carla
+# 0. once per machine: your paths (CARLA checkout, ScenarioRunner, Leaderboard, the two venvs)
+cp env.local.example.sh env.local.sh && $EDITOR env.local.sh       # git-ignored
+# 1. the environment (paths, ports, venvs); run the rest from $CARLA_ROOT
+source env.sh && cd "$CARLA_ROOT"
+# 2. a server (headless for the clips; add WINDOW=1 RES=1920x1080 for the live screen share)
 source Skills/ue58/run-carla-ue58-server/scripts/env.sh
 DETACH=1 bash Skills/ue58/run-carla-ue58-server/scripts/run_server.sh game Town10HD_Opt
-# 2. the block 5 environment (paths, ports, the two venvs)
-source ZoomCall/block5/env.sh
 # 3. only for 5.3: nothing to export. The Inverted AI key is in the git-ignored .env at the
 #    CARLA root (invertedai-traffic skill, Step 0); check it once with
 Skills/python-api/invertedai-traffic/scripts/check_env.sh --online
@@ -59,11 +63,11 @@ With `--scenario`, ScenarioRunner takes no agent, so `v56_ego_driver.py` is a he
 by side, with the block 5 venv as `PYTHON` (the system python lacks `xmlschema`):
 
 ```bash
-cd Skills/scenario-runner/run-scenario && export PYTHON=$B5_PY && source scripts/env.sh
-OUTPUT=1 FILE=1 JSON=1 OUTPUT_DIR=$B5/captures/v56_object_crossing RECORD=recordings TIMEOUT=300 \
+cd Skills/scenario-runner/run-scenario && export PYTHON=$DEMO_PY && source scripts/env.sh
+OUTPUT=1 FILE=1 JSON=1 OUTPUT_DIR=$DEMO_ROOT/captures/v56_object_crossing RECORD=recordings TIMEOUT=300 \
   bash scripts/run_scenario.sh DynamicObjectCrossing_1 &
-python3 $B5/demos/v56_ego_driver.py --wait 400 [--clip $B5/clips/V5.6_object_crossing.mp4]
-$B5_PY ../analyze-scenario-results/scripts/analyze_results.py summary $B5/captures/v56_object_crossing/*.json
+python3 $DEMO_ROOT/demos/v56_ego_driver.py --wait 400 [--clip $DEMO_ROOT/clips/V5.6_object_crossing.mp4]
+$DEMO_PY ../analyze-scenario-results/scripts/analyze_results.py summary $DEMO_ROOT/captures/v56_object_crossing/*.json
 ```
 
 Result recorded here (2026-11-25): **SUCCESS**, with 0 collisions and 11.9 s of the 60 s limit
@@ -94,16 +98,16 @@ own CARLA model has no blueprint table for client 1.0 (see "Known issues").
 ```bash
 cd Skills/scenic/run-scenic-scenario && source scripts/env.sh
 # live: render 1 opens Scenic's own pygame view; TIMEOUT covers the Town10 reload (~55 s)
-COUNT=4 TIME=500 SEED=1 TIMEOUT=240 bash scripts/run_scenic.sh $B5/scenic/merge_from_right.scenic
+COUNT=4 TIME=500 SEED=1 TIMEOUT=240 bash scripts/run_scenic.sh $DEMO_ROOT/scenic/merge_from_right.scenic
 # backup clips: one recorded run per seed, then replayed with a chase camera
-for s in 1 2 3 4; do COUNT=1 TIME=500 SEED=$s TIMEOUT=240 PARAMS="render 0" PARAMS2="record $B5/captures/v57_scenic/seed$s" \
-  bash scripts/run_scenic.sh $B5/scenic/merge_from_right.scenic; done
-cd $B5/demos && for s in 1 2 3 4; do python3 replay_capture.py --log $B5/captures/v57_scenic/seed$s/scenario1.log \
-  --follow-type vehicle.lincoln.mkz --seconds 12 --clip $B5/clips/V5.7_scenic_seed$s.mp4; done
+for s in 1 2 3 4; do COUNT=1 TIME=500 SEED=$s TIMEOUT=240 PARAMS="render 0" PARAMS2="record $DEMO_ROOT/captures/v57_scenic/seed$s" \
+  bash scripts/run_scenic.sh $DEMO_ROOT/scenic/merge_from_right.scenic; done
+cd $DEMO_ROOT/demos && for s in 1 2 3 4; do python3 replay_capture.py --log $DEMO_ROOT/captures/v57_scenic/seed$s/scenario1.log \
+  --follow-type vehicle.lincoln.mkz --seconds 12 --clip $DEMO_ROOT/clips/V5.7_scenic_seed$s.mp4; done
 ```
 
 Seeds 5 to 20 were recorded the same way on 2026-11-25 (`for s in $(seq 5 20)`, with
-`export PYTHON=$B5_PY` before sourcing the skill's `env.sh`, or it finds no `scenic` CLI) and filmed
+`export PYTHON=$DEMO_PY` before sourcing the skill's `env.sh`, or it finds no `scenic` CLI) and filmed
 to `captures/v57_scenic/seedN/seedN.mp4`. The grid is one ffmpeg call: each input scaled to
 960x540 with a `drawtext` "run N" label, `concat` five per tile, `xstack` the four tiles.
 
@@ -119,8 +123,8 @@ sped-up clip. The agent is the Leaderboard's own `npc_agent.py` (BasicAgent alon
 
 ```bash
 cd Skills/leaderboard/run-leaderboard-evaluation && source scripts/env.sh
-ROUTES=$B5/leaderboard/routes_demo.xml TEAM_AGENT=$LEADERBOARD_ROOT/leaderboard/autoagents/npc_agent.py \
-CHECKPOINT_ENDPOINT=$B5/captures/v58_leaderboard/results.json RECORD_PATH=$B5/captures/v58_leaderboard/rec \
+ROUTES=$DEMO_ROOT/leaderboard/routes_demo.xml TEAM_AGENT=$LEADERBOARD_ROOT/leaderboard/autoagents/npc_agent.py \
+CHECKPOINT_ENDPOINT=$DEMO_ROOT/captures/v58_leaderboard/results.json RECORD_PATH=$DEMO_ROOT/captures/v58_leaderboard/rec \
   bash scripts/run_leaderboard.sh --debug 1 --timeout 600
 ```
 
@@ -141,11 +145,11 @@ waits for the `hero`, attaches a chase camera and writes one frame per Leaderboa
 ticks and never moves the spectator), plus every ego collision with its video time.
 
 ```bash
-source $B5/env.sh; export PYTHON=$B5_PY      # the wrapper needs the block5 venv (py_trees, dictor, tabulate)
-python3 $B5/demos/v58_leaderboard_film.py --clip $B5/clips/V5.8_leaderboard_full.mp4 &
+source $DEMO_ROOT/env.sh; export PYTHON=$DEMO_PY      # the wrapper needs the demo venv (py_trees, dictor, tabulate)
+python3 $DEMO_ROOT/demos/v58_leaderboard_film.py --clip $DEMO_ROOT/clips/V5.8_leaderboard_full.mp4 &
 cd Skills/leaderboard/run-leaderboard-evaluation && source scripts/env.sh
-ROUTES=$B5/leaderboard/routes_demo.xml TEAM_AGENT=$LEADERBOARD_ROOT/leaderboard/autoagents/npc_agent.py \
-CHECKPOINT_ENDPOINT=$B5/captures/v58_leaderboard_film/results.json DEBUG_CHALLENGE=0 \
+ROUTES=$DEMO_ROOT/leaderboard/routes_demo.xml TEAM_AGENT=$LEADERBOARD_ROOT/leaderboard/autoagents/npc_agent.py \
+CHECKPOINT_ENDPOINT=$DEMO_ROOT/captures/v58_leaderboard_film/results.json DEBUG_CHALLENGE=0 \
   bash scripts/run_leaderboard.sh --timeout 900
 ```
 
@@ -158,24 +162,30 @@ The police car hits are at 350–363 s of video (`captures/v58_leaderboard_film/
 
 ```
 script.md          speaker script (near-verbatim, with timings and fact sources)
-env.sh             paths, ports, venvs
+env.sh             ports, PYTHONPATH; sources env.local.sh (machine paths, git-ignored;
+                   template env.local.example.sh)
 demos/             one script per take; common.py (clock, TM, cleanup, ffmpeg capture),
                    views.py (shared camera poses), replay_capture.py (film any recorder log)
 clips/             backup clips, 1920x1080, 20 fps, h264
 captures/          criteria tables, recorder queries, Scenic and Leaderboard runs
 scenic/            merge_from_right.scenic and its spec
-leaderboard/       routes_demo.xml
+leaderboard/       routes (demo, clean, left/right turn) and lb_demo_agent.py
 slides/            V5.5_which_tool.png (+ html), 2025-deck Inverted AI slides
+talk/              the whole team talk: draft HTML and the "CARLA Behavior Modules" deck
 ```
 
-## Installed for this block (outside the repo)
+`clips/` and `captures/` are git-ignored (about 8 GB); copy them alongside if you move the repo.
+
+## Installed on the original machine (outside the repo)
+
+What `env.local.sh` points at; set up the same on a new machine.
 
 | What | Where | Notes |
 |---|---|---|
 | ScenarioRunner `ue58-dev` @ 8ef0906 | `/home/adas/CARLA/scenario_runner` | recorded as `SCENARIO_RUNNER_ROOT` in the Agentic CARLA config |
 | Leaderboard `ue58-dev` @ 8ee0dcb | `/home/adas/CARLA/leaderboard` | recorded as `LEADERBOARD_ROOT`; detected as 2.1 scoring (additive penalty) |
-| venv `block5` | `/home/adas/CARLA/venvs/block5` | py-trees 2.6.0, Scenic 3.1.1, the Leaderboard requirements, numpy 2 |
-| venv `block5-iai` | `/home/adas/CARLA/venvs/block5-iai` | `invertedai` at the commit pinned in `PythonAPI/examples/requirements.txt` (numpy 1.26); the skill uses it through `IAI_VENV` in the repo `.env` |
+| venv `block5` (`DEMO_PY`) | `/home/adas/CARLA/venvs/block5` | py-trees 2.6.0, Scenic 3.1.1, the Leaderboard requirements, numpy 2 |
+| venv `block5-iai` (`IAI_PY`) | `/home/adas/CARLA/venvs/block5-iai` | `invertedai` at the commit pinned in `PythonAPI/examples/requirements.txt` (numpy 1.26); the skill uses it through `IAI_VENV` in the repo `.env` |
 
 ## Known issues found while preparing
 
@@ -207,13 +217,13 @@ turn. DS 27.97, RC 100%, penalty 0.280. `v58_leaderboard_film.py` now also write
 (the hero's x, y per video frame), and `lb_labels.py` uses it to burn the scenario names in:
 
 ```bash
-source $B5/env.sh; export PYTHON=$B5_PY
-python3 $B5/demos/v58_leaderboard_film.py --clip $B5/captures/v58_leaderboard_clean/full.mp4 &
+source $DEMO_ROOT/env.sh; export PYTHON=$DEMO_PY
+python3 $DEMO_ROOT/demos/v58_leaderboard_film.py --clip $DEMO_ROOT/captures/v58_leaderboard_clean/full.mp4 &
 cd Skills/leaderboard/run-leaderboard-evaluation && source scripts/env.sh
-ROUTES=$B5/leaderboard/routes_demo_clean.xml TEAM_AGENT=$LEADERBOARD_ROOT/leaderboard/autoagents/npc_agent.py \
-CHECKPOINT_ENDPOINT=$B5/captures/v58_leaderboard_clean/results.json DEBUG_CHALLENGE=0 \
+ROUTES=$DEMO_ROOT/leaderboard/routes_demo_clean.xml TEAM_AGENT=$LEADERBOARD_ROOT/leaderboard/autoagents/npc_agent.py \
+CHECKPOINT_ENDPOINT=$DEMO_ROOT/captures/v58_leaderboard_clean/results.json DEBUG_CHALLENGE=0 \
   bash scripts/run_leaderboard.sh --timeout 900
-cd $B5/demos && python3 lb_labels.py --route ../leaderboard/routes_demo_clean.xml \
+cd $DEMO_ROOT/demos && python3 lb_labels.py --route ../leaderboard/routes_demo_clean.xml \
   --clip ../captures/v58_leaderboard_clean/full.mp4 --out ../clips/V5.8_leaderboard_full.mp4 \
   --fast 8 --fast-out ../clips/old/v58_2026-11-26/V5.8_leaderboard_route_8x.mp4
 ```
@@ -239,7 +249,7 @@ It is a demo baseline. Like npc_agent it reads the dense route and the world, so
 valid submission. `LB_DEMO_LOG=<file>` logs why it brakes, once a second.
 
 ```bash
-AGENT=$B5/leaderboard/lb_demo_agent.py TAG=demo11_ ROUTE=routes_demo_clean SEED=1 bash demos/v58_left_turn.sh
+AGENT=$DEMO_ROOT/leaderboard/lb_demo_agent.py TAG=demo11_ ROUTE=routes_demo_clean SEED=1 bash demos/v58_left_turn.sh
 cd demos && python3 lb_labels.py --route ../leaderboard/routes_demo_clean.xml \
   --clip ../captures/v58_routes_demo_clean_demo11_seed1/full.mp4 --out ../clips/V5.8_leaderboard_full.mp4 \
   --fast 8 --fast-out ../captures/v58_routes_demo_clean_demo11_seed1/route_8x_labels.mp4
